@@ -85,6 +85,41 @@ jobs:
           codesign --force --sign - --timestamp=none "$APP"
           codesign --verify --deep --verbose=2 "$APP"
 
+      # Smoke test: boot an iPhone simulator, install and launch the app, feed it a GPS route,
+      # then capture the console log, any crash report and a screenshot.
+      - name: Run app in iOS Simulator
+        continue-on-error: true
+        run: |
+          APP=bin/Debug/net10.0-ios26.0/iossimulator-arm64/HeatMapTracker.app
+          BUNDLE=com.namburi.heatmaptracker
+          xcrun simctl list runtimes
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import sys,json;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          echo "Using simulator $UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl privacy "$UDID" grant location "$BUNDLE" || true
+          xcrun simctl location "$UDID" set 40.7712,-73.9742
+          mkdir -p sim-output
+          # HEATMAP_AUTOSTART=1 makes the app start tracking without a tap (used only for this automated run).
+          SIMCTL_CHILD_HEATMAP_AUTOSTART=1 xcrun simctl launch --console-pty "$UDID" "$BUNDLE" > sim-output/app-console.txt 2>&1 &
+          sleep 25
+          # Walk a loop in Central Park a few times so some areas get more visits than others.
+          for lap in 1 2 3; do
+            xcrun simctl location "$UDID" start --speed=25 --interval=1 \
+              40.7712,-73.9742 40.7725,-73.9725 40.7740,-73.9710 40.7752,-73.9690 40.7740,-73.9672 \
+              40.7722,-73.9688 40.7712,-73.9705 40.7712,-73.9742 || true
+            sleep 40
+          done
+          xcrun simctl location "$UDID" start --speed=10 --interval=1 40.7712,-73.9742 40.7716,-73.9736 40.7712,-73.9742 || true
+          sleep 30
+          xcrun simctl io "$UDID" screenshot sim-output/screenshot.png || true
+          echo "===== APP CONSOLE ====="; tail -n 150 sim-output/app-console.txt || true
+          echo "===== CRASH REPORTS ====="
+          for f in $(ls -t ~/Library/Logs/DiagnosticReports/*HeatMapTracker* 2>/dev/null | head -2); do echo "--- $f"; head -n 120 "$f"; cp "$f" sim-output/; done
+          echo "===== DEVICE LOG ====="
+          xcrun simctl spawn "$UDID" log show --last 5m --style compact --predicate 'process == "HeatMapTracker"' | tail -n 80 || true
+
       - name: Zip .app bundle
         run: |
           cd bin/Debug/net10.0-ios26.0/iossimulator-arm64
@@ -102,7 +137,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete ios-simulator --yes --cleanup-tag || true
-          gh release create ios-simulator HeatMapTracker-ios-simulator.zip \
+          gh release create ios-simulator HeatMapTracker-ios-simulator.zip sim-output/* \
             --target "$GITHUB_SHA" \
             --title "iOS Simulator build" \
             --notes "Unsigned-for-device, ad-hoc signed iOS Simulator build. Upload this zip to appetize.io."

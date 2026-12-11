@@ -23,6 +23,12 @@ public partial class MainPage : ContentPage
     {
         base.OnAppearing();
         await _viewModel.LoadAsync();
+
+        // Automated runs (CI simulator test) set HEATMAP_AUTOSTART=1 to begin tracking without a tap.
+        if (Environment.GetEnvironmentVariable("HEATMAP_AUTOSTART") == "1" && !_viewModel.IsTracking)
+        {
+            _viewModel.ToggleTrackingCommand.Execute(null);
+        }
     }
 
     private void OnCenterRequested(object? sender, LocationRecord record) =>
