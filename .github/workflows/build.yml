@@ -8,6 +8,11 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+# A new push cancels a still-running build of an older commit.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -45,6 +50,7 @@ jobs:
 
   ios-simulator:
     runs-on: macos-26
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
 
@@ -65,11 +71,11 @@ jobs:
         run: dotnet workload install maui-ios
 
       - name: Build for iOS Simulator
-        run: dotnet build HeatMapTracker.csproj -f net10.0-ios26.0 -c Release -r iossimulator-arm64 -p:TargetFrameworks=net10.0-ios26.0 -p:ValidateXcodeVersion=false -p:MtouchLink=None -p:EnableCodeSigning=false
+        run: dotnet build HeatMapTracker.csproj -f net10.0-ios26.0 -c Debug -r iossimulator-arm64 -p:TargetFrameworks=net10.0-ios26.0 -p:ValidateXcodeVersion=false -p:MtouchLink=None -p:EnableCodeSigning=false
 
       - name: Zip .app bundle
         run: |
-          cd bin/Release/net10.0-ios26.0/iossimulator-arm64
+          cd bin/Debug/net10.0-ios26.0/iossimulator-arm64
           zip -r -y "$GITHUB_WORKSPACE/HeatMapTracker-ios-simulator.zip" HeatMapTracker.app
 
       - uses: actions/upload-artifact@v4
