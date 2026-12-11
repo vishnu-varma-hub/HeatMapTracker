@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Main screen: full-screen heat map with a control panel at the bottom. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:HeatMapTracker.Controls"
+             xmlns:vm="clr-namespace:HeatMapTracker.ViewModels"
+             x:Class="HeatMapTracker.Views.MainPage"
+             x:DataType="vm:MainViewModel"
+             Title="Location Heat Map">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <!-- Custom map control that renders saved locations as a heat map -->
+        <controls:HeatMap x:Name="HeatMapView"
+                          Grid.Row="0"
+                          Locations="{Binding Locations}"
+                          HeatRadiusMeters="45" />
+
+        <!-- Control panel -->
+        <VerticalStackLayout Grid.Row="1"
+                             Padding="16,12"
+                             Spacing="8"
+                             BackgroundColor="{StaticResource PanelBackground}">
+
+            <Label Text="{Binding StatusText}" FontAttributes="Bold" />
+            <Label Text="{Binding PointCountText}" FontSize="13" TextColor="Gray" />
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Button Grid.Column="0"
+                        Text="{Binding ToggleButtonText}"
+                        Command="{Binding ToggleTrackingCommand}"
+                        BackgroundColor="{StaticResource Primary}"
+                        TextColor="White" />
+                <Button Grid.Column="1"
+                        Text="Clear Data"
+                        Command="{Binding ClearCommand}"
+                        BackgroundColor="{StaticResource Accent}"
+                        TextColor="White" />
+            </Grid>
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

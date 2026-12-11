@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <!-- Shared app colours -->
+    <Color x:Key="Primary">#1E3A5F</Color>
+    <Color x:Key="Accent">#E4572E</Color>
+    <Color x:Key="Success">#2E8B57</Color>
+    <Color x:Key="PanelBackground">#F2F4F7</Color>
+</ResourceDictionary>

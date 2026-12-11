@@ -1,0 +1,67 @@
+# CI build: compiles the app on GitHub's servers and uploads installable/runnable builds.
+#  - android: signed debug APK (runs on Appetize.io or any Android device)
+#  - ios-simulator: zipped .app for the iOS Simulator (runs on Appetize.io; MapKit needs no API key)
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'microsoft'
+          java-version: '17'
+
+      - name: Install MAUI Android workload
+        run: dotnet workload install maui-android
+
+      # The real Google Maps key is stored as a repository secret, never in source control.
+      - name: Inject Google Maps API key
+        if: ${{ env.MAPS_KEY != '' }}
+        env:
+          MAPS_KEY: ${{ secrets.MAPS_API_KEY }}
+        run: sed -i "s/YOUR_GOOGLE_MAPS_API_KEY/${MAPS_KEY}/" Platforms/Android/AndroidManifest.xml
+
+      - name: Build APK
+        run: dotnet publish HeatMapTracker.csproj -f net9.0-android -c Release -p:AndroidPackageFormat=apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HeatMapTracker-android-apk
+          path: bin/Release/net9.0-android/publish/*-Signed.apk
+
+  ios-simulator:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Install MAUI iOS workload
+        run: dotnet workload install maui-ios
+
+      - name: Build for iOS Simulator
+        run: dotnet build HeatMapTracker.csproj -f net9.0-ios -c Debug -r iossimulator-arm64
+
+      - name: Zip .app bundle
+        run: |
+          cd bin/Debug/net9.0-ios/iossimulator-arm64
+          zip -r -y "$GITHUB_WORKSPACE/HeatMapTracker-ios-simulator.zip" HeatMapTracker.app
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HeatMapTracker-ios-simulator
+          path: HeatMapTracker-ios-simulator.zip
