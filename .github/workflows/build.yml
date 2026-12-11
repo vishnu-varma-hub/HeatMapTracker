@@ -103,16 +103,16 @@ jobs:
           mkdir -p sim-output
           # HEATMAP_AUTOSTART=1 makes the app start tracking without a tap (used only for this automated run).
           SIMCTL_CHILD_HEATMAP_AUTOSTART=1 xcrun simctl launch --console-pty "$UDID" "$BUNDLE" > sim-output/app-console.txt 2>&1 &
-          sleep 25
+          sleep 15
           # Walk a loop in Central Park a few times so some areas get more visits than others.
-          for lap in 1 2 3; do
+          for lap in 1 2; do
             xcrun simctl location "$UDID" start --speed=25 --interval=1 \
               40.7712,-73.9742 40.7725,-73.9725 40.7740,-73.9710 40.7752,-73.9690 40.7740,-73.9672 \
               40.7722,-73.9688 40.7712,-73.9705 40.7712,-73.9742 || true
-            sleep 40
+            sleep 30
           done
           xcrun simctl location "$UDID" start --speed=10 --interval=1 40.7712,-73.9742 40.7716,-73.9736 40.7712,-73.9742 || true
-          sleep 30
+          sleep 15
           xcrun simctl io "$UDID" screenshot sim-output/screenshot.png || true
           echo "===== APP CONSOLE ====="; tail -n 150 sim-output/app-console.txt || true
           echo "===== CRASH REPORTS ====="
