@@ -51,6 +51,8 @@ jobs:
   ios-simulator:
     runs-on: macos-26
     timeout-minutes: 30
+    permissions:
+      contents: write   # lets the job publish the zip as a GitHub Release asset
     steps:
       - uses: actions/checkout@v5
 
@@ -92,3 +94,15 @@ jobs:
         with:
           name: HeatMapTracker-ios-simulator
           path: HeatMapTracker-ios-simulator.zip
+
+      # Publish the zip (with HeatMapTracker.app at its root) as a release asset, so it can be
+      # downloaded with a direct link and uploaded to Appetize.io unchanged.
+      - name: Publish simulator build as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-simulator --yes --cleanup-tag || true
+          gh release create ios-simulator HeatMapTracker-ios-simulator.zip \
+            --target "$GITHUB_SHA" \
+            --title "iOS Simulator build" \
+            --notes "Unsigned-for-device, ad-hoc signed iOS Simulator build. Upload this zip to appetize.io."
