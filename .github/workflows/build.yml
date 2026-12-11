@@ -52,38 +52,24 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      # The .NET iOS workload needs a recent Xcode; pick the newest one on the runner.
+      # The newest .NET iOS SDK (27.x) needs an Xcode the runner does not have yet,
+      # so build against the iOS 26.0 SDK (TFM net10.0-ios26.0) with the matching Xcode 26.0.
       - name: List installed Xcode versions
         run: ls /Applications | grep -i xcode || true
 
       - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: latest-stable
+          xcode-version: '26.0'
 
-      # The newest .NET iOS workload can need an Xcode the runner does not have yet.
-      # Find the newest workload set whose iOS SDK matches an installed Xcode (26.x) and install that.
-      - name: Install MAUI iOS workload matching installed Xcode
-        run: |
-          dotnet workload search version | head -40
-          SET=""
-          for v in 26.6 26.5 26.4 26.3 26.2 26.1 26.0; do
-            out=$(dotnet workload search version "ios@${v}" 2>/dev/null | grep -Eo '^[0-9]+\.[0-9]+\.[0-9]+' | head -1 || true)
-            echo "ios ${v} -> workload set '${out}'"
-            if [ -n "$out" ]; then SET="$out"; break; fi
-          done
-          if [ -n "$SET" ]; then
-            dotnet workload install maui-ios --version "$SET"
-          else
-            dotnet workload install maui-ios
-          fi
-          dotnet workload list
+      - name: Install MAUI iOS workload
+        run: dotnet workload install maui-ios
 
       - name: Build for iOS Simulator
-        run: dotnet build HeatMapTracker.csproj -f net10.0-ios -c Debug -r iossimulator-arm64 -p:TargetFrameworks=net10.0-ios -p:ValidateXcodeVersion=false -p:MtouchLink=None
+        run: dotnet build HeatMapTracker.csproj -f net10.0-ios26.0 -c Debug -r iossimulator-arm64 -p:TargetFrameworks=net10.0-ios26.0 -p:ValidateXcodeVersion=false -p:MtouchLink=None
 
       - name: Zip .app bundle
         run: |
-          cd bin/Debug/net10.0-ios/iossimulator-arm64
+          cd bin/Debug/net10.0-ios26.0/iossimulator-arm64
           zip -r -y "$GITHUB_WORKSPACE/HeatMapTracker-ios-simulator.zip" HeatMapTracker.app
 
       - uses: actions/upload-artifact@v4
