@@ -44,7 +44,7 @@ jobs:
           path: bin/Release/net10.0-android/publish/*-Signed.apk
 
   ios-simulator:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v5
 
@@ -53,15 +53,18 @@ jobs:
           dotnet-version: '10.0.x'
 
       # The .NET iOS workload needs a recent Xcode; pick the newest one on the runner.
+      - name: List installed Xcode versions
+        run: ls /Applications | grep -i xcode || true
+
       - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: latest-stable
+          xcode-version: latest
 
       - name: Install MAUI iOS workload
         run: dotnet workload install maui-ios
 
       - name: Build for iOS Simulator
-        run: dotnet build HeatMapTracker.csproj -f net10.0-ios -c Debug -r iossimulator-arm64 -p:TargetFrameworks=net10.0-ios -p:ValidateXcodeVersion=false
+        run: dotnet build HeatMapTracker.csproj -f net10.0-ios -c Debug -r iossimulator-arm64 -p:TargetFrameworks=net10.0-ios -p:ValidateXcodeVersion=false -p:MtouchLink=None
 
       - name: Zip .app bundle
         run: |
