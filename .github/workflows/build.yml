@@ -28,10 +28,12 @@ jobs:
 
       # The real Google Maps key is stored as a repository secret, never in source control.
       - name: Inject Google Maps API key
-        if: ${{ env.MAPS_KEY != '' }}
         env:
           MAPS_KEY: ${{ secrets.MAPS_API_KEY }}
-        run: sed -i "s/YOUR_GOOGLE_MAPS_API_KEY/${MAPS_KEY}/" Platforms/Android/AndroidManifest.xml
+        run: |
+          if [ -n "$MAPS_KEY" ]; then
+            sed -i "s/YOUR_GOOGLE_MAPS_API_KEY/${MAPS_KEY}/" Platforms/Android/AndroidManifest.xml
+          fi
 
       - name: Build APK
         run: dotnet publish HeatMapTracker.csproj -f net9.0-android -c Release -p:AndroidPackageFormat=apk
