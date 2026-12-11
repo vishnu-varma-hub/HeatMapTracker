@@ -18,7 +18,7 @@ Tracks the user's GPS position, saves every fix to SQLite, and shows the saved p
 
 ## Run
 
-1. Install Visual Studio 2022 (17.12+) with the **.NET MAUI** workload (.NET 9).
+1. Install Visual Studio 2022 (17.14+) or 2026 with the **.NET MAUI** workload (.NET 10).
 2. Android: put your Google Maps API key in `Platforms/Android/AndroidManifest.xml`.
 3. Select an Android emulator/device (or iOS on Mac) and press **Run**.
 4. Tap **Start Tracking** and move around (in the emulator use *Extended controls → Location → Routes* to simulate a walk).
