@@ -65,11 +65,11 @@ jobs:
         run: dotnet workload install maui-ios
 
       - name: Build for iOS Simulator
-        run: dotnet build HeatMapTracker.csproj -f net10.0-ios26.0 -c Debug -r iossimulator-arm64 -p:TargetFrameworks=net10.0-ios26.0 -p:ValidateXcodeVersion=false -p:MtouchLink=None
+        run: dotnet build HeatMapTracker.csproj -f net10.0-ios26.0 -c Release -r iossimulator-arm64 -p:TargetFrameworks=net10.0-ios26.0 -p:ValidateXcodeVersion=false -p:MtouchLink=None -p:EnableCodeSigning=false
 
       - name: Zip .app bundle
         run: |
-          cd bin/Debug/net10.0-ios26.0/iossimulator-arm64
+          cd bin/Release/net10.0-ios26.0/iossimulator-arm64
           zip -r -y "$GITHUB_WORKSPACE/HeatMapTracker-ios-simulator.zip" HeatMapTracker.app
 
       - uses: actions/upload-artifact@v4
