@@ -61,7 +61,7 @@ jobs:
         run: dotnet workload install maui-ios
 
       - name: Build for iOS Simulator
-        run: dotnet build HeatMapTracker.csproj -f net10.0-ios -c Debug -r iossimulator-arm64 -p:TargetFrameworks=net10.0-ios
+        run: dotnet build HeatMapTracker.csproj -f net10.0-ios -c Debug -r iossimulator-arm64 -p:TargetFrameworks=net10.0-ios -p:ValidateXcodeVersion=false
 
       - name: Zip .app bundle
         run: |
