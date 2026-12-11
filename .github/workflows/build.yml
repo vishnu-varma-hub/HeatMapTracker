@@ -73,6 +73,16 @@ jobs:
       - name: Build for iOS Simulator
         run: dotnet build HeatMapTracker.csproj -f net10.0-ios26.0 -c Debug -r iossimulator-arm64 -p:TargetFrameworks=net10.0-ios26.0 -p:ValidateXcodeVersion=false -p:MtouchLink=None -p:EnableCodeSigning=false
 
+      # Apple-silicon simulators refuse to run unsigned code, so ad-hoc sign every binary
+      # (no Apple account needed; "-" means ad-hoc identity).
+      - name: Ad-hoc sign app for the simulator
+        run: |
+          APP=bin/Debug/net10.0-ios26.0/iossimulator-arm64/HeatMapTracker.app
+          find "$APP" -name "*.dylib" -exec codesign --force --sign - --timestamp=none {} \;
+          find "$APP" -name "*.framework" -type d -exec codesign --force --sign - --timestamp=none {} \;
+          codesign --force --sign - --timestamp=none "$APP"
+          codesign --verify --deep --verbose=2 "$APP"
+
       - name: Zip .app bundle
         run: |
           cd bin/Debug/net10.0-ios26.0/iossimulator-arm64
